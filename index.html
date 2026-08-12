@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>TableTime — Times Table Worksheet Generator</title>
+<meta name="description" content="Create friendly, printable multiplication times-table worksheets in seconds.">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4da6ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TableTime">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="shortcut icon" href="favicon.ico">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --sky-top:#eaf6ff;
+  --sky-bottom:#d3ecfb;
+  --primary:#2f8fdb;
+  --primary-dark:#1f6fb3;
+  --primary-light:#6ec5fa;
+  --accent-yellow:#ffcd3c;
+  --ink:#163a5f;
+  --ink-soft:#4d6d8c;
+  --card:#ffffff;
+  --line:#dcecf9;
+  --shadow:0 10px 30px rgba(31,111,179,0.14);
+  --radius-lg:26px;
+  --radius-md:18px;
+  --radius-sm:12px;
+}
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family:'Nunito',sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 500px at 12% -10%, #ffffff 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, #ffffff 0%, transparent 55%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+  min-height:100%;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- decorative floating shapes ---------- */
+.bg-decor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.bg-decor span{
+  position:absolute;
+  border-radius:50%;
+  opacity:0.5;
+  background:var(--primary-light);
+  animation:float 9s ease-in-out infinite;
+}
+.bg-decor span:nth-child(1){width:90px;height:90px;top:8%;left:6%;background:#bfe4fb;animation-delay:0s;}
+.bg-decor span:nth-child(2){width:50px;height:50px;top:20%;right:10%;background:var(--accent-yellow);opacity:0.35;animation-delay:1.2s;}
+.bg-decor span:nth-child(3){width:130px;height:130px;bottom:6%;left:-40px;background:#bfe4fb;opacity:0.4;animation-delay:2.1s;}
+.bg-decor span:nth-child(4){width:70px;height:70px;bottom:16%;right:8%;background:#cdeaff;animation-delay:0.6s;}
+.bg-decor span:nth-child(5){width:34px;height:34px;top:44%;left:3%;background:var(--accent-yellow);opacity:0.3;animation-delay:1.8s;}
+@keyframes float{
+  0%,100%{transform:translateY(0px) translateX(0px);}
+  50%{transform:translateY(-18px) translateX(8px);}
+}
+@media (prefers-reduced-motion: reduce){
+  .bg-decor span{animation:none;}
+}
+
+.wrap{
+  position:relative;
+  z-index:1;
+  max-width:760px;
+  margin:0 auto;
+  padding:22px 18px 60px;
+}
+
+/* ---------- header ---------- */
+.app-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:6px 4px 22px;
+}
+.app-logo{
+  width:52px;height:52px;border-radius:16px;
+  box-shadow:var(--shadow);
+  flex-shrink:0;
+  display:block;
+}
+.app-title{
+  font-family:'Baloo 2',sans-serif;
+  font-weight:800;
+  font-size:1.5rem;
+  color:var(--primary-dark);
+  line-height:1.1;
+}
+.app-title small{
+  display:block;
+  font-family:'Nunito',sans-serif;
+  font-weight:700;
+  font-size:0.72rem;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin-top:2px;
+}
+
+/* ---------- hero ---------- */
+.hero{
+  text-align:left;
+  margin-bottom:22px;
+}
+.hero h1{
+  font-family:'Baloo 2',sans-serif;
+  font-weight:700;
+  font-size:clamp(1.5rem, 4.5vw, 2.1rem);
+  margin:0 0 6px;
+  color:var(--ink);
+}
+.hero p{
+  margin:0;
+  color:var(--ink-soft);
+  font-size:1.02rem;
+  font-weight:600;
+  max-width:46ch;
+}
+
+/* ---------- card ---------- */
+.card{
+  background:var(--card);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);
+  padding:24px;
+  border:1px solid #eef6fd;
+}
+.card + .card{margin-top:18px;}
+
+.field-group{margin-bottom:22px;}
+.field-group:last-child{margin-bottom:0;}
+
+.field-label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:'Baloo 2',sans-serif;
+  font-weight:700;
+  font-size:1.02rem;
+  color:var(--ink);
+  margin-bottom:10px;
+}
+.field-label .emoji{font-size:1.15rem;}
+.field-hint{
+  font-size:0.85rem;
+  color:var(--ink-soft);
+  font-weight:600;
+  margin:-4px 0 14px;
+}
+
+/* select styling */
+.select-wrap{
+  position:relative;
+  display:block;
+}
+.select-wrap::after{
+  content:"";
+  position:absolute;
+  right:14px;
+  top:50%;
+  width:9px;height:9px;
+  border-right:3px solid var(--primary);
+  border-bottom:3px solid var(--primary);
+  transform:translateY(-65%) rotate(45deg);
+  pointer-events:none;
+  border-radius:2px;
+}
+select{
+  appearance:none;
+  -webkit-appearance:none;
+  width:100%;
+  padding:14px 36px 14px 16px;
+  font-family:'Nunito',sans-serif;
+  font-weight:800;
+  font-size:1.05rem;
+  color:var(--ink);
+  background:#f4faff;
+  border:2px solid var(--line);
+  border-radius:var(--radius-sm);
+  transition:border-color .15s ease, background .15s ease;
+  cursor:pointer;
+}
+select:focus{
+  outline:none;
+  border-color:var(--primary);
+  background:#eef8ff;
+}
+select:focus-visible{
+  outline:3px solid var(--primary-light);
+  outline-offset:2px;
+}
+
+/* From / To equation rows */
+.fact-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+}
+.fact-row:last-of-type{margin-bottom:0;}
+.fact-label{
+  flex:0 0 auto;
+  min-width:44px;
+  font-family:'Baloo 2',sans-serif;
+  font-weight:800;
+  font-size:0.85rem;
+  color:var(--primary-dark);
+  text-transform:uppercase;
+  letter-spacing:0.03em;
+}
+.num-input{
+  flex:1 1 0;
+  min-width:0;
+  appearance:none;
+  -webkit-appearance:none;
+  width:100%;
+  padding:12px 8px;
+  font-family:'Nunito',sans-serif;
+  font-weight:800;
+  font-size:0.98rem;
+  text-align:center;
+  color:var(--ink);
+  background:#f4faff;
+  border:2px solid var(--line);
+  border-radius:var(--radius-sm);
+  transition:border-color .15s ease, background .15s ease;
+}
+.num-input:focus{
+  outline:none;
+  border-color:var(--primary);
+  background:#eef8ff;
+}
+.num-input:focus-visible{
+  outline:3px solid var(--primary-light);
+  outline-offset:2px;
+}
+.num-input.invalid{
+  border-color:#e8a06a;
+  background:#fff6ee;
+}
+/* keep native up/down steppers visible - handy for kids tapping instead of typing */
+.num-input::-webkit-inner-spin-button,
+.num-input::-webkit-outer-spin-button{
+  opacity:1;
+}
+.fact-times{
+  flex:0 0 auto;
+  font-family:'Baloo 2',sans-serif;
+  font-weight:800;
+  font-size:1.15rem;
+  color:var(--primary);
+  width:18px;
+  text-align:center;
+}
+
+.range-error{
+  display:none;
+  margin-top:12px;
+  font-size:0.85rem;
+  font-weight:700;
+  color:#c65b2e;
+  background:#fff3ea;
+  border:1px solid #ffd9bd;
+  padding:9px 12px;
+  border-radius:10px;
+}
+.range-error.show{display:block;}
+
+/* preview strip */
+.preview-strip{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:linear-gradient(135deg,#f2faff,#e7f4ff);
+  border:1px dashed #bfe0f7;
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+  font-size:0.9rem;
+  font-weight:700;
+  color:var(--primary-dark);
+}
+.preview-strip .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent-yellow);
+  flex-shrink:0;
+}
+
+/* generate button */
+.generate-btn{
+  width:100%;
+  margin-top:22px;
+  border:none;
+  cursor:pointer;
+  background:linear-gradient(135deg, var(--primary-light), var(--primary));
+  color:#fff;
+  font-family:'Baloo 2',sans-serif;
+  font-weight:700;
+  font-size:1.15rem;
+  padding:17px 20px;
+  border-radius:999px;
+  box-shadow:0 12px 24px rgba(47,143,219,0.35);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+}
+.generate-btn:disabled{opacity:0.55;cursor:not-allowed;}
+.generate-btn:not(:disabled):active{transform:translateY(1px) scale(0.99);box-shadow:0 6px 14px rgba(47,143,219,0.3);}
+.generate-btn:focus-visible{outline:3px solid var(--primary-dark);outline-offset:3px;}
+.generate-btn .spin{
+  width:18px;height:18px;
+  border:3px solid rgba(255,255,255,0.5);
+  border-top-color:#fff;
+  border-radius:50%;
+  display:none;
+  animation:spin .8s linear infinite;
+}
+.generate-btn.loading .spin{display:inline-block;}
+.generate-btn.loading .btn-label{opacity:0.85;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* result panel */
+.result-panel{
+  margin-top:18px;
+  border-radius:var(--radius-lg);
+  padding:22px;
+  background:linear-gradient(160deg,#eafcf1,#e4f8f0);
+  border:1px solid #cdeedd;
+  display:none;
+  text-align:center;
+}
+.result-panel.show{display:block;animation:pop .3s ease;}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(0.98);}to{opacity:1;transform:none;}}
+.result-panel .badge{
+  width:52px;height:52px;
+  margin:0 auto 10px;
+  border-radius:50%;
+  background:#34c77b;
+  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;
+  box-shadow:0 8px 16px rgba(52,199,123,0.35);
+}
+.result-panel h3{
+  font-family:'Baloo 2',sans-serif;
+  margin:0 0 4px;
+  color:#1f7a4d;
+  font-size:1.2rem;
+}
+.result-panel p{
+  margin:0 0 16px;
+  color:#357a5b;
+  font-weight:600;
+  font-size:0.92rem;
+}
+.result-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.btn-pill{
+  border:none;
+  cursor:pointer;
+  font-family:'Nunito',sans-serif;
+  font-weight:800;
+  font-size:0.95rem;
+  padding:12px 20px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transition:transform .12s ease;
+}
+.btn-pill:active{transform:scale(0.97);}
+.btn-primary2{background:var(--primary);color:#fff;box-shadow:0 8px 16px rgba(47,143,219,0.3);}
+.btn-secondary2{background:#fff;color:var(--primary-dark);border:2px solid var(--primary-light);}
+
+/* footer */
+.app-footer{
+  text-align:center;
+  margin-top:34px;
+  color:var(--ink-soft);
+  font-size:0.8rem;
+  font-weight:600;
+  opacity:0.8;
+}
+.app-footer strong{color:var(--primary-dark);}
+
+/* install hint */
+.install-hint{
+  display:none;
+  margin-top:16px;
+  background:#fff8e6;
+  border:1px solid #ffe6a3;
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+  font-size:0.85rem;
+  font-weight:700;
+  color:#8a6a12;
+  align-items:center;
+  gap:10px;
+}
+.install-hint.show{display:flex;}
+.install-hint button{
+  margin-left:auto;
+  border:none;background:transparent;
+  color:#8a6a12;font-weight:800;cursor:pointer;
+  font-size:1rem;padding:4px 8px;
+}
+
+@media (min-width:640px){
+  .wrap{padding-top:36px;}
+  .card{padding:32px;}
+  .fact-row{gap:12px;}
+}
+
+@media (max-width:360px){
+  .fact-label{min-width:38px;font-size:0.78rem;}
+  .num-input{padding:12px 6px;font-size:0.9rem;}
+}
+
+/* visually-hidden util for a11y */
+.vh{
+  position:absolute;width:1px;height:1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-decor" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+<div class="wrap">
+
+  <header class="app-header">
+    <img class="app-logo" src="icon-192.png" alt="" width="52" height="52" onerror="this.style.display='none'">
+    <div class="app-title">TableTime<small>Worksheet Generator</small></div>
+  </header>
+
+  <section class="hero">
+    <h1>Let's make a worksheet! 🧮</h1>
+    <p>Pick your times tables and question count, then get a print-ready PDF in seconds.</p>
+  </section>
+
+  <main class="card" id="settingsCard">
+
+    <div class="field-group">
+      <label class="field-label" for="questionCount"><span class="emoji">🔢</span> Number of questions</label>
+      <div class="select-wrap">
+        <select id="questionCount">
+          <option value="20">20 questions</option>
+          <option value="30" selected>30 questions</option>
+          <option value="40">40 questions</option>
+          <option value="60">60 questions</option>
+          <option value="90">90 questions</option>
+          <option value="120">120 questions</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group" style="margin-bottom:0;">
+      <label class="field-label"><span class="emoji">🎯</span> Times table range</label>
+      <div class="field-hint">Set the starting and ending facts for practice.</div>
+
+      <div class="fact-row">
+        <span class="fact-label">From</span>
+        <input type="number" inputmode="numeric" pattern="[0-9]*" class="num-input" id="fromTable" aria-label="From: first number" min="1" max="20" step="1" value="2">
+        <span class="fact-times" aria-hidden="true">×</span>
+        <input type="number" inputmode="numeric" pattern="[0-9]*" class="num-input" id="fromMult" aria-label="From: second number" min="1" max="20" step="1" value="1">
+      </div>
+
+      <div class="fact-row">
+        <span class="fact-label">To</span>
+        <input type="number" inputmode="numeric" pattern="[0-9]*" class="num-input" id="toTable" aria-label="To: first number" min="1" max="20" step="1" value="5">
+        <span class="fact-times" aria-hidden="true">×</span>
+        <input type="number" inputmode="numeric" pattern="[0-9]*" class="num-input" id="toMult" aria-label="To: second number" min="1" max="20" step="1" value="12">
+      </div>
+
+      <div class="field-hint" style="margin:8px 0 0;">Type a number from 1 to 20 in each box.</div>
+      <div class="range-error" id="rangeError">Oops! "To" needs to be the same as or bigger than "From" on both numbers.</div>
+
+      <div class="preview-strip" id="previewStrip" style="margin-top:16px;">
+        <span class="dot"></span>
+        <span id="previewText">30 questions, tables 2–5 × 1–12, on 1 tidy page.</span>
+      </div>
+    </div>
+
+    <button class="generate-btn" id="generateBtn" type="button">
+      <span class="spin" aria-hidden="true"></span>
+      <span class="btn-label">✨ Generate Worksheet</span>
+    </button>
+
+    <div class="install-hint" id="installHint">
+      <span>📲 Tip: Tap Share → "Add to Home Screen" to install TableTime!</span>
+      <button id="dismissInstall" aria-label="Dismiss">✕</button>
+    </div>
+  </main>
+
+  <section class="result-panel" id="resultPanel" aria-live="polite">
+    <div class="badge">✓</div>
+    <h3>Worksheet ready!</h3>
+    <p id="resultMeta">30 questions · tables 2–5 × 1–12 · 1 page</p>
+    <div class="result-actions">
+      <button class="btn-pill btn-primary2" id="openPdfBtn" type="button">👀 Open / Share / Print</button>
+      <button class="btn-pill btn-secondary2" id="downloadPdfBtn" type="button">⬇️ Download PDF</button>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    Made with 💙 by <strong>TableTime</strong> — practice makes progress!
+  </footer>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
